@@ -1,0 +1,178 @@
+This page tries to explain the changes between [Optimism's fork of Geth](https://github.com/ethereum-optimism/reference-optimistic-geth) (which we'll call "L2 geth" or "execution engine", and is itself a very small diff on top of L1 geth) and [minigeth](https://github.com/ethereum-optimism/minigeth/).
+
+The current format is that this goes through all commits in [the diff](https://github.com/ethereum-optimism/minigeth/commits/l2minigeth) in chronological order. Each commits either comprises deletions, or additions/modifications, with the deletions grouped at the start.
+
+## Deletions
+
+All test files have been deleted (i.e. `*_test.go` and `*_fuzz.go`).
+
+To generate a list of files and dirs deleted between two commits, you can use the following command:
+```
+git diff-tree --diff-filter=D --name-only -t <commit1> <commit2_or_nothing_for_head> -- <dir>
+```
+
+If entire directories have been deleted, you can get their list by using ([source](https://stackoverflow.com/a/1356387)):
+```
+git diff-tree origin/l2geth-head HEAD | grep 040000 | grep -v -E '^:040000 040000'`
+```
+
+Each bullet below matches a commit name in the diff.
+
+- "delete unused top-level directories and files"
+    - interfaces.go
+    - .github/
+    - accounts/
+    - build/
+    - cmd/
+    - console/
+    - contracts/
+    - docs/
+    - eth/
+    - ethclient/
+    - ethstats/
+    - event/
+    - graphql/
+    - internal/
+    - les/
+    - light/
+    - miner/
+    - mobile/
+    - node/
+    - p2p/
+    - signer/
+    - swarm/
+    - tests/
+
+- "delete files in common directory"
+    - common/bitutil/
+    - common/compiler/
+    - common/fdlimit/
+    - common/mclock/
+    - common/prque/
+    - common/debug.go
+    - common/path.go
+    - common/test_utils.go
+
+- "delete files in consensus directory"
+    - consensus/clique/
+    - consensus/ethash/ (fake_ethash.go added later)
+    - consensus/misc/dao.go
+    - consensus/misc/forks.go
+    - consensus/merger.go
+
+- "delete files in core directory"
+    - core/asm/
+    - core/bloombits/
+    - core/forkid/
+    - core/rawdb/
+    - core/types/
+    - core/vm/
+    - core/state/ — everything excepted
+        - core/state/snapshot/snapshot.go
+        - core/state/access_list.go
+        - core/state/database.go
+        - core/state/journal.go
+        - core/state/statedb.go
+        - core/state/state_object.go
+    - core/types/gen_access_tuple.go
+    - core/types/gen_header_json.go
+    - core/types/gen_log_json.go
+    - core/types/gen_receipt_json.go
+    - core/types/transaction_marshalling.go
+    - core/vm/doc.go
+    - core/vm/runtime/
+    - core/vm/testdata/
+    - core/.gitignore
+    - core/block_validator.go
+    - core/blockchain.go
+    - core/blockchain_insert.go
+    - core/blocks.go
+    - core/bloom_indexer.go
+    - core/chain_indexer.go
+    - core/chain_makers.go
+    - core/events.go
+    - core/gen_genesis.go
+    - core/gen_genesis_account.go
+    - core/genesis.go
+    - core/genesis_alloc.go
+    - core/headerchain.go
+    - core/mkalloc.go
+    - core/state_prefetcher.go
+    - core/tx_cacher.go
+    - core/tx_journal.go
+    - core/tx_list.go
+    - core/tx_noncer.go
+    - core/tx_pool.go
+    - core/types.go
+
+- "delete files in crypto directory"
+    - crypto/ecies/
+    - crypto/secp256k1/
+    - crypto/signify/
+    - crypto/blake2b/ — everything excepted
+        - crypto/blake2b/blake2b.go
+        - crypto/blake2b/blake2b_generic.go
+        - crypto/blake2b/blake2b_ref.go
+    - crypto/bls12381/arithmetic_decl.go
+    - crypto/bls12381/arithmetic_x86.s
+    - crypto/bls12381/arithmetic_x86_adx.go
+    - crypto/bls12381/arithmetic_x86_noadx.go
+    - crypto/bn256/cloudflare/
+    - crypto/bn256/bn256_fast.go
+    - crypto/signature_cgo.go
+
+- "delete files in ethdb directory"
+    - ethdb/dbtest/
+    - ethdb/leveldb/
+    - ethdb/memorydb/
+
+- "delete files in metrics directory" — everything excepted
+    - metrics/metrics.go
+
+- "delete files in logs directory" — everything excepted
+    - log/logger.go
+
+- "delete files in params directory" — everything excepted
+    - params/config.go
+    - params/protocol_params.go
+
+- "delete files in rlp directory"
+    - rlp/doc.go
+    - rlp/iterator.go
+    - rlp/safe.go
+
+- "delete files in rpc directory" — everything excepted
+    - rpc/errors.go
+    - rpc/json.go
+    - rpc/types.go
+
+- "delete files in trie directory"
+    - trie/proof.go
+    - trie/sync.go
+
+## Additions & Modifications
+
+- "modify and add files in core directory"
+    - \[ADD\] core/fake_blockchain.go
+        - this replaces the struct in core/blockchain.go and reimplements some of the functions that were implemented in core/blockchain_reader.go
+    - core/state_processor.go
+        - don't support DAO hardfork
+        - write dot to stdout for each tx
+    - core/statedb.go
+        - remove `StartPrefetcher`, `StopPrefetcher`
+        - comment out snapshot-related logic
+        - comment out remove `Get[.*]Proof` functions
+        - add `PrefetchAccount` call in `deleteStateObject`
+        - add `PrefetchAccount` call in `getDeletedStateObject`
+        - rewrite the loop in `Commit` (TODO understand what this does)
+            - necessary because we removed the DB
+        - remove meter updates
+    - core/state_object.go
+        - add `PrefetchStorage` in `GetCommittedState`
+        - add `PrefetchStorage` in `updateTrie`
+    - core/state/snapshot.go
+        - stub it out entirely
+            - TODO: why does the stub need to exist? it builds when removing it, so try if it also runs without it
+    - core/state/database.go
+        - replace the `Database` interface with a `Database` struct that replaces the interface
+            - the implementation delegates to the preimage oracle
