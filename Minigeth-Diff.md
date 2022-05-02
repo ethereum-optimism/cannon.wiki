@@ -191,6 +191,10 @@ Each bullet below matches a commit name in the diff.
 - "modify log/logger.go"
     - replaces all logger functions by simple prints
 
+- "modify params/config.go"
+    - adds a `IsMerge` function to determine if we're after the merge, it gets used in `fake_ethash.go`
+    - this is change I (norswap) made in order to accomodate changes in Geth
+
 - "modify rlp/unsafe.go"
     - enables it for all archs, the alternative "safe" implem was deleted in the rlp directory deletion commit
 
