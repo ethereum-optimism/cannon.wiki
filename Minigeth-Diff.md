@@ -176,3 +176,12 @@ Each bullet below matches a commit name in the diff.
     - core/state/database.go
         - replace the `Database` interface with a `Database` struct that replaces the interface
             - the implementation delegates to the preimage oracle
+
+- "modify and add files in crypto directory"
+   - use `blake2b_ref.go` for all archs
+   - use `bn256_slow.go` for all archs
+   - use `signature_nocgo.go` for all archs
+   - add the `btcec` secp256k1 implementation
+   - for all the above, the alternative implementations were deleted in the crypto directory deletion commit
+
+    
