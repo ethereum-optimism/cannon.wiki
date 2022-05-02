@@ -184,4 +184,8 @@ Each bullet below matches a commit name in the diff.
    - add the `btcec` secp256k1 implementation
    - for all the above, the alternative implementations were deleted in the crypto directory deletion commit
 
-    
+- "modify metrics/metrics.go"
+   - essentially deletes the file, keeping only `var EnabledExpensive = false`
+       - this disables all expensive metric computations during execution
+
+
