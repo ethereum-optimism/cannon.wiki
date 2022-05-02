@@ -200,3 +200,22 @@ Each bullet below matches a commit name in the diff.
 
 - "modify files in the rpc directory"
    - removes now unused types and implementations in the rpc implementation
+
+- "modify files in the trie directory"
+   - TODO: in `stacktrie.go`, one line is commented out but not clear why
+   - TODO: in `trie.go`, adds a print upon hashnode deletion that we can probably remove
+   - in `trie.go`, ignores an error
+       - this happens when deleting from a "full node" (i.e. a node with multiple children, or a child and a value)
+       - ... and in particular when the deletion causes one of its child to be deleted
+       - ... and in particular when that causes the full node to only have one child left (not a value)
+       - ... which causes the full node to be replaced by another
+       - to know which nodes must replace the full node, it is necessary to know whether the remaining child is a short node (aka "extension node") which requires looking up the node (hash) in the db/preimage oracle
+       - it is possible that the preimage oracle does not know this hash
+           - context: when deleting a key, minigeth in prefetch mode retrieves an absence proof for the key from the state in the next block
+                - this happens in `updateTrie` in `state_object.go`
+           - it is possible that the remaining child is missing from the absence proof, if something under it gets deleted later in block processing
+                - the comment added there says that in that case, the child must be a short/extension node, but I don't see/understand why that should be the case
+                - the comment also says that the if the node is an extension node, then the error can safely be ignore. This also seems supicious to me, since in that case the node will be `nil`, the short node check will fail and we'll end up with a short node containing a short node, something that is forbidden.
+       - this is the code that causes the bounty bug (unability to fetch preimages from transient nodes) so sort of normal it doesn't make sense + worth investigating thoroughly because we need to fix it anyway
+            - it was added in [this PR](https://github.com/ethereum-optimism/cannon/pull/6/files), not by George himself
+        
