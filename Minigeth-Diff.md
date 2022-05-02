@@ -188,4 +188,5 @@ Each bullet below matches a commit name in the diff.
    - essentially deletes the file, keeping only `var EnabledExpensive = false`
        - this disables all expensive metric computations during execution
 
-
+- "modify log/logger.go"
+    - replaces all logger functions by simple prints
