@@ -190,3 +190,6 @@ Each bullet below matches a commit name in the diff.
 
 - "modify log/logger.go"
     - replaces all logger functions by simple prints
+
+- "modify rlp/unsafe.go"
+    - enables it for all archs, the alternative "safe" implem was deleted in the rlp directory deletion commit
