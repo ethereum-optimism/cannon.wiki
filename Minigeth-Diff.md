@@ -193,3 +193,6 @@ Each bullet below matches a commit name in the diff.
 
 - "modify rlp/unsafe.go"
     - enables it for all archs, the alternative "safe" implem was deleted in the rlp directory deletion commit
+
+- "modify files in the rpc directory"
+   - removes now unused types and implementations in the rpc implementation
