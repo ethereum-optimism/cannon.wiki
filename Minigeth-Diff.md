@@ -218,4 +218,10 @@ Each bullet below matches a commit name in the diff.
                 - the comment also says that the if the node is an extension node, then the error can safely be ignore. This also seems supicious to me, since in that case the node will be `nil`, the short node check will fail and we'll end up with a short node containing a short node, something that is forbidden.
        - this is the code that causes the bounty bug (unability to fetch preimages from transient nodes) so sort of normal it doesn't make sense + worth investigating thoroughly because we need to fix it anyway
             - it was added in [this PR](https://github.com/ethereum-optimism/cannon/pull/6/files), not by George himself
-        
+    - in `secure_trie.go`
+        - comment out `GetKey`, which is not used, and not supported anymore (because we replaced the db by the preimage oracle, which ironically does not support retrieving the preimage of a "secure key" (which is the hash of an underlying key)
+        - part of the logic in `Commit`  is commented out for the same reason
+    - in `database.go`, the whole implementation was swapped out for one that uses the preimage oracle
+    - in `database.go`, `GenPossibleShortNodePreimage` was also added, which is related to the absence proof mechanism mentionned above
+        - as far as I can tell it speculatively generate possible preimages for extension nodes containing a value
+            - but as mentionned above, the assumption that the node we need will be an extension node seems mistaken
