@@ -225,3 +225,9 @@ Each bullet below matches a commit name in the diff.
     - in `database.go`, `GenPossibleShortNodePreimage` was also added, which is related to the absence proof mechanism mentionned above
         - as far as I can tell it speculatively generate possible preimages for extension nodes containing a value
             - but as mentionned above, the assumption that the node we need will be an extension node seems mistaken
+
+- "add consensus/ethash/fake_ethash.go"
+   - As the name implies! `fake_ethash` replaces the original ethhash, which is the consensus implementation, meaning what is responsible to validate the headers
+   - In particular, it guts all the validation logic ... I'm not quite sure why this was done, seems like this logic is rather important to the integrity of a block. This definitely needs to go back in for Bedrock.
+   - The difficulty calculation logic was retained because difficulty is part of the header and not supplied via the input hash. We don't need this for Bedrock and can rip it off.
+       - I (norswap) also patched this for the rebase to return a difficulty of 1 after the merge.
