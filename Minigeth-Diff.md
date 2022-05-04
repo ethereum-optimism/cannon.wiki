@@ -231,3 +231,23 @@ Each bullet below matches a commit name in the diff.
    - In particular, it guts all the validation logic ... I'm not quite sure why this was done, seems like this logic is rather important to the integrity of a block. This definitely needs to go back in for Bedrock.
    - The difficulty calculation logic was retained because difficulty is part of the header and not supplied via the input hash. We don't need this for Bedrock and can rip it off.
        - I (norswap) also patched this for the rebase to return a difficulty of 1 after the merge.
+
+- "add preimage oracle"
+     - this adds two implementation of the preimage oracle
+     - `embedded_mips.go` for MIPS execution
+          - all `PrefetchXXX` functions & related are no-ops
+          - the `Preimage` function write hash at address `0x30001000`, reads preimage from address `0x31000000` ([more details here](https://github.com/ethereum-optimism/optimistic-specs/wiki/Cannon-Overview))
+          - `InputHash` reads input hash from pre-determined memory location, `Output` writes output hash to pre-determined memory location
+     - `preimage.go` & `prefetch.go` for prefetch mode
+          - `PrefetchXXX` functions (in `prefetch.go`) query a JSON-RPC node (Infura by default) and store the preimages to disk storage
+          - `Preimage` reads the disk storage filed by `PrefetchXXX` functions
+          - `InputHash` returns the hash initialized from two calls to `PrefetchBlock` done from the `main.go`
+          - `Output` just prints whether the transition was good or not (i.e. whether the computed output hash matches the output hash contained within the input committed to by the input hash)
+          - TODO: this has a bunch of comments we should clean up
+     - `apitypes.go` contains definitions which are used for parsing JSON-RPC responses
+          - `SendTxArgs` is a copy of `ethapi.TransactionArgs` where `common.Address` fields were replaced by `common.MixedCaseAddress`
+                - why? presumalby because it wouldn't work otherwise, but we should check
+                - `ethapi` was deleted earlier, could we just resurrect it and just edit the definition there?
+          - `Header` is a structure used to parse headers returned by JSON-RPC answers (which uses `SendTxArgs`)
+          - there is logic to convert `SendTxArgs` to `types.Transaction` and `Header` to `types.Header`
+          - TODO: investigate if we couldn't reuse existing geth code more
