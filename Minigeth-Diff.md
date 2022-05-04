@@ -251,3 +251,14 @@ Each bullet below matches a commit name in the diff.
           - `Header` is a structure used to parse headers returned by JSON-RPC answers (which uses `SendTxArgs`)
           - there is logic to convert `SendTxArgs` to `types.Transaction` and `Header` to `types.Header`
           - TODO: investigate if we couldn't reuse existing geth code more
+
+- "add README and main.go"
+     - the main routine
+     - it validates a block transition, using a set of inputs ([see inputs definition here](https://github.com/ethereum-optimism/optimistic-specs/wiki/Cannon-Overview#minigeth))
+          - in MIPS mode, an input hash committing to the inputs is read from memory, where it was included prior to execution
+          - in prefetch mode, one block number as command-line argument, and the inputs are retrieved by fetching the block headers for these two blocks (from which the input hash is re-derived)
+          - in both cases, the inputs are accessed via the input hash + the preimage oracle
+          - besides EVM execution, some validation is also done, but I think it's not quite up to parity with what used to be done in the real `ethhash`
+               - there is a comment that mentions `ValidateState` from the deleted `core/block_validator.go`
+          - the last step is call `Output`
+      - the file contains a few TODO that need to be investigated and removed
