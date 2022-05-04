@@ -262,3 +262,11 @@ Each bullet below matches a commit name in the diff.
                - there is a comment that mentions `ValidateState` from the deleted `core/block_validator.go`
           - the last step is call `Output`
       - the file contains a few TODO that need to be investigated and removed
+
+## TODO to improve the diff
+
+- there are quite a few comments that need to be cleaned up
+- it would be good to comment the code more
+- !! make sure the validation logic is complete
+- address TODOs in the above, mostly it's about seeing if some of the added / leftover stuff is really necessary
+- the rebase introduced new files which by definition didn't conflict, and a few of those are bound to be unused and can be deleted
