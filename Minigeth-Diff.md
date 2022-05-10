@@ -2,6 +2,8 @@ This page tries to explain the changes between [Optimism's fork of Geth](https:/
 
 The current format is that this goes through all commits in [the diff](https://github.com/ethereum-optimism/minigeth/commits/l2minigeth) in chronological order. Each commits either comprises deletions, or additions/modifications, with the deletions grouped at the start.
 
+**Note:** It's sometimes useful to refer to the original minigeth history, when it was included in the Cannon repo. The [minigeth-files-history branch](https://github.com/ethereum-optimism/cannon/tree/minigeth-files-history) points to the last commit that has the minigeth directory, so that file history can be explored.
+
 ## Deletions
 
 All test files have been deleted (i.e. `*_test.go` and `*_fuzz.go`).
