@@ -1,8 +1,9 @@
 ## Table of Contents
 
 - [Context & Overview](#context--overview)
-- [Minigeth Rebasing Guidance & Tricks](#minigeth-rebasing-guidance--tricks)
 - [Minigeth Branches](#minigeth-branches)
+- [Rebasing Process](#rebasing-process)
+- [Minigeth Rebasing Guidance & Tricks](#minigeth-rebasing-guidance--tricks)
 
 ## Context & Overview
 
@@ -10,7 +11,7 @@ Minigeth, as delivered by geohot, is a modified subset of upstream go-ethereum (
 
 Going forward, we needed to make changes to Minigeth because (a) we need to keep up with upstream geth changes, and (b) Cannon as-delivered implements fault proofs for the L1 chain, but we need fault proofs for the L2 chain, meaning Minigeth must be modified to be a proper L2 validator.
 
-In particular, our L2 design splits the validation logic between a rollup driver (implemented in the [optimistic-specs repo](https://github.com/ethereum-optimism/optimistic-specs)) and an execution engine (implemented in the [reference-optmistic-geth](github.com/ethereum-optimism/reference-optimistic-geth) repo.
+In particular, our L2 design splits the validation logic between a rollup driver ([implemented here](https://github.com/ethereum-optimism/optimism/tree/develop/op-node/rollup)) and an execution engine (implemented in the [reference-optmistic-geth](github.com/ethereum-optimism/reference-optimistic-geth) repo.
 
 The execution engine is itself implemented by a minimal diff on top of geth. Whenever we want to update geth, we can rebase our changes on top of the latest geth version.
 
@@ -27,27 +28,104 @@ minigeth  ==[changes on top of]==>  L2 execution engine  ==[changes on top of]==
 
 Note that as the "main" branches of minigeth and the execution engine are periodically being rebase on top of their respective upstreams, **history will be rewritten**.
 
-Schematic overview of how to update to a more recent version of geth (e.g. new Ethereum hardfork):
+## Minigeth Branches
+
+We've set up a couple branches in the minigeth repo, which mostly act as dynamic bookmarks to track and compare various things.
+
+- [l2minigeth](https://github.com/ethereum-optimism/minigeth/tree/l2minigeth)  
+  The default branch, meant to track the current minigeth implementation for L2 and to be referred to by a submodule in the [Cannon repo](https://github.com/ethereum-optimism/cannon).
+- [l1minigeth](https://github.com/ethereum-optimism/minigeth/tree/l1minigeth)  
+  The original minigeth implementation as delivered by geohot, for L1 fault proofs. This is not meant to change.
+- [l1minigeth-base](https://github.com/ethereum-optimism/minigeth/tree/l1minigeth-base)  
+  The v1.10.8 geth release, on which the original minigeth implementation is based. Not meant to change.
+- [l2geth-head](https://github.com/ethereum-optimism/minigeth/tree/l2geth-head)  
+  Meant to track the upstream default branch of the [L2 execution engine](github.com/ethereum-optimism/reference-optimistic-geth).
+  This should however always point to the commit that `l2minigeth` is rebased on top of.
+- [l2geth-base](https://github.com/ethereum-optimism/minigeth/tree/l2geth-base)  
+  Meant to track the upstream (L1) geth commit that `l2geth-head` builds on.
+- [l1geth-head](https://github.com/ethereum-optimism/minigeth/tree/l1geth-head)  
+  Meant to the track the [upstream L1 geth default branch](https://github.com/ethereum/go-ethereum/). This is probably the least useful branch, since L2 minigeth builds on the L2 execution engine and not the L1 upstream directly.
+
+Note that a lot of these branches are *meant* to track some upstream, but they require manual intervention to update.
+
+In particular, since we want to maintain `l2minigeth` as a rebase on top of `l2geth-head`, it might be frequent that the upstream L2 execution engine has been updated, but these two branches haven't been yet.
+
+If we reprise our diagram from above:
 
 ```
-cd l2-execution-engine
-git rebase l1geth/new-geth-version
-go test # build & verify
-git push -f
-cd ../minigeth
-git rebase l2-execution-engine/main
-go build # verify
-git push -f
-cd ../cannon/minigeth
-git fetch && git reset --hard origin/main
+minigeth  ==[changes on top of]==>  L2 execution engine  ==[changes on top of]==>  L1 geth
+branch: l2minigeth                  branch: l2geth-head                            branch: l2geth-base
+```
+
+Additionally, here are some useful diffs:
+
+- [`l2geth-head` ← `l2minigeth`](https://github.com/ethereum-optimism/minigeth/compare/l2geth-head...l2minigeth)  
+  "The" diff, which shows the changes minigeth makes to the L2 execution engine.
+- [`l1minigeth-base` ← `l1minigeth`](https://github.com/ethereum-optimism/minigeth/compare/l1minigeth-base...l1minigeth)  
+  The original L1 minigeth diff.
+- [`l1minigeth-base` ← `l2geth-base`](https://github.com/ethereum-optimism/minigeth/compare/l1minigeth-base...l2geth-base)  
+  Shows the changes to L1 geth in between it being forked for L1 minigeth and the current base for L2 minigeth.
+- [`l2geth-base` ← `l1geth-head`](https://github.com/ethereum-optimism/minigeth/compare/l2geth-base...l1geth-head)  
+  Shows the changes to upstream L1 geth since the L2 execution engine was last rebased on top of it (assuming the branches are up to date)!
+
+## Rebasing Process
+
+Setup:
+
+```
+git clone git@github.com:ethereum-optimism/cannon.git
+cd cannon
+make build
+make test
+cd minigeth
+git remote add l2geth git@github.com:ethereum-optimism/reference-optimistic-geth.git
+```
+
+Updating the branches:
+
+```
+# start in cannon/minigeth repo, on branch l2minigeth
+
+# make sure l2minigeth is up to date with remote
+git fetch origin/l2minigeth
+get reset --hard origin/l2minigeth
+
+# make sure l2geth-head is up to date with remote
+git switch l2geth-head # if not created, will track origin/l2geth-head
+git fetch origin/l2geth-head
+git reset --hard origin/l2geth-head
+
+# get new L2 head
+git fetch l2geth/optimism-prototype
+git branch l2geth-head-new l2geth/optimism-prototype
+
+# replays commits in (l2geth-head, l2minigeth] on top of l2geth-head-new
+git switch l2minigeth
+git rebase --onto l2geth-head-new l2geth-head
+
+# update l2geth-head
+git switch l2geth-head
+git reset --hard l2geth-head-new
+git branch -d l2geth-head-new
+
+# if L2 geth head rebased on top of a newer L1 geth commit
+L2GETH_BASE=<L1 geth commit L2 geth is built on>
+git switch l2geth-base
+git reset --hard $L2GETH_BASE
+git switch l2minigeth
+
+# verify
 cd ..
-make mrproper && make build && make test
-git add minigeth
-git commit -m "update minigeth version"
-git push
+make build && make test
+
+# push to origin
+cd minigeth
+git push -f origin l2minigeth:l2minigeth
+git push -f origin l2geth-head:l2geth-head
+git push -f origin l2geth-base:l2geth-base
 ```
 
-Note that all names in this example are symbolic, actual names used for branches etc will differ.
+(You can use a similar process to reset `l1geth-head`, but it's a less important branch.)
 
 ## Minigeth Rebasing Guidance & Tricks
 
@@ -94,42 +172,3 @@ Here are two useful commands to be used when performing such a rebase and encoun
 - `git rm $(git status -s | grep -v "^D  " | grep "^UD " | cut -c 4-)`  
   This command instructs git to resolve all "UD" conflicts (file we delete but was changed in upstream geth) by deleting the conflicted file.
 
-## Minigeth Branches
-
-We've set up a couple branches in the minigeth repo, which mostly act as dynamic bookmarks to track and compare various things.
-
-- [l2minigeth](https://github.com/ethereum-optimism/minigeth/tree/l2minigeth)  
-  The default branch, meant to track the current minigeth implementation for L2 and to be referred to by a submodule in the [Cannon repo](https://github.com/ethereum-optimism/cannon).
-- [l1minigeth](https://github.com/ethereum-optimism/minigeth/tree/l1minigeth)  
-  The original minigeth implementation as delivered by geohot, for L1 fault proofs. This is not meant to change.
-- [l1minigeth-base](https://github.com/ethereum-optimism/minigeth/tree/l1minigeth-base)  
-  The v1.10.8 geth release, on which the original minigeth implementation is based. Not meant to change.
-- [l2geth-head](https://github.com/ethereum-optimism/minigeth/tree/l2geth-head)  
-  Meant to track the upstream default branch of the [L2 execution engine](github.com/ethereum-optimism/reference-optimistic-geth).
-  This should however always point to the commit that `l2minigeth` is rebased on top of.
-- [l2geth-base](https://github.com/ethereum-optimism/minigeth/tree/l2geth-base)  
-  Meant to track the upstream (L1) geth commit that `l2geth-head` builds on.
-- [l1geth-head](https://github.com/ethereum-optimism/minigeth/tree/l1geth-head)  
-  Meant to the track the [upstream L1 geth default branch](https://github.com/ethereum/go-ethereum/). This is probably the least useful branch, since L2 minigeth builds on the L2 execution engine and not the L1 upstream directly.
-
-Note that a lot of these branches are *meant* to track some upstream, but they require manual intervention to update.
-
-In particular, since we want to maintain `l2minigeth` as a rebase on top of `l2geth-head`, it might be frequent that the upstream L2 execution engine has been updated, but these two branches haven't been yet.
-
-If we reprise our diagram from above:
-
-```
-minigeth  ==[changes on top of]==>  L2 execution engine  ==[changes on top of]==>  L1 geth
-branch: l2minigeth                  branch: l2geth-head                            branch: l2geth-base
-```
-
-Additionally, here are some useful diffs:
-
-- [`l2geth-head` ← `l2minigeth`](https://github.com/ethereum-optimism/minigeth/compare/l2geth-head...l2minigeth)  
-  "The" diff, which shows the changes minigeth makes to the L2 execution engine.
-- [`l1minigeth-base` ← `l1minigeth`](https://github.com/ethereum-optimism/minigeth/compare/l1minigeth-base...l1minigeth)  
-  The original L1 minigeth diff.
-- [`l1minigeth-base` ← `l2geth-base`](https://github.com/ethereum-optimism/minigeth/compare/l1minigeth-base...l2geth-base)  
-  Shows the changes to L1 geth in between it being forked for L1 minigeth and the current base for L2 minigeth.
-- [`l2geth-base` ← `l1geth-head`](https://github.com/ethereum-optimism/minigeth/compare/l2geth-base...l1geth-head)  
-  Shows the changes to upstream L1 geth since the L2 execution engine was last rebased on top of it (assuming the branches are up to date)!
