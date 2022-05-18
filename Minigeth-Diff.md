@@ -238,7 +238,7 @@ Each bullet below matches a commit name in the diff.
      - this adds two implementation of the preimage oracle
      - `embedded_mips.go` for MIPS execution
           - all `PrefetchXXX` functions & related are no-ops
-          - the `Preimage` function write hash at address `0x30001000`, reads preimage from address `0x31000000` ([more details here](https://github.com/ethereum-optimism/optimistic-specs/wiki/Cannon-Overview))
+          - the `Preimage` function write hash at address `0x30001000`, reads preimage from address `0x31000000` ([more details here](Cannon-Overview))
           - `InputHash` reads input hash from pre-determined memory location, `Output` writes output hash to pre-determined memory location
      - `preimage.go` & `prefetch.go` for prefetch mode
           - `PrefetchXXX` functions (in `prefetch.go`) query a JSON-RPC node (Infura by default) and store the preimages to disk storage
@@ -256,7 +256,7 @@ Each bullet below matches a commit name in the diff.
 
 - "add README and main.go"
      - the main routine
-     - it validates a block transition, using a set of inputs ([see inputs definition here](https://github.com/ethereum-optimism/optimistic-specs/wiki/Cannon-Overview#minigeth))
+     - it validates a block transition, using a set of inputs ([see inputs definition here](Cannon-Overview#minigeth))
           - in MIPS mode, an input hash committing to the inputs is read from memory, where it was included prior to execution
           - in prefetch mode, one block number as command-line argument, and the inputs are retrieved by fetching the block headers for these two blocks (from which the input hash is re-derived)
           - in both cases, the inputs are accessed via the input hash + the preimage oracle
