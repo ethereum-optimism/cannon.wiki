@@ -9,3 +9,7 @@
 - [Minigeth Rebase](Minigeth-Rebase)
 - [Minigeth Diff](Minigeth-Diff)
 - [Minigeth-Changelog](Minigeth-Changelog)
+
+## Misc
+
+-[Bedrock Full Devnet Setup](Bedrock-Full-Devnet-Setup)
