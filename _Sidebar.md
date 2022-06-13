@@ -12,4 +12,4 @@
 
 ## Misc
 
--[Bedrock Full Devnet Setup](Bedrock-Full-Devnet-Setup)
+- [Bedrock Full Devnet Setup](Bedrock-Full-Devnet-Setup)
