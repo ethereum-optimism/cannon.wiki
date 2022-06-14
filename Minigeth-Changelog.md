@@ -7,4 +7,5 @@ In particular, we use [tags in the minigeth repo](https://github.com/ethereum-op
 
 ## Minigeth Milestones
 
-1. `changelog/1-fix-mips-preimage`: Fixes [the mishandling](https://github.com/ethereum-optimism/cannon/issues/89) of empty preimages in the MIPS preimage implementations.
+1. [`changelog/1-fix-mips-preimage`](https://github.com/ethereum-optimism/minigeth/tree/changelog/1-fix-mips-preimage): Fixes [the mishandling](https://github.com/ethereum-optimism/cannon/issues/89) of empty preimages in the MIPS preimage implementations.
+2. [`changelog/2-remove-unused-dirs`](https://github.com/ethereum-optimism/minigeth/releases/tag/changelog%2F2-remove-unused-dirs): Removes some unused directories.
