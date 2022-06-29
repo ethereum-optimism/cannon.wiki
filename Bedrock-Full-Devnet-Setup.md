@@ -28,7 +28,6 @@ foundryup
 # build & test
 git clone https://github.com/ethereum-optimism/optimism.git
 cd optimism
-yarn
 make build
 # make test-unit # verify everything is okay
 
