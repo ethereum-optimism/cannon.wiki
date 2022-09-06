@@ -3,13 +3,13 @@ This page explains how to get the Bedrock devnet running locally, starting from 
 ```bash
 sudo apt update
 sudo apt upgrade
-sudo apt install git make wget gcc
+sudo apt install git make wget gcc jq
 
 # nvm, node & yarn
 curl -o- https://raw.githubusercontent.com/nvm-sh/nvm/v0.39.1/install.sh | bash
 bash # reload ~/.bashrc
-nvm install v14.18.1
-nvm use v14.18.1
+nvm install v16.16.0
+nvm use v16.16.0
 echo "nvm use default" >> ~/.bashrc
 sudo ln -s $(which node) /sbin/node # important for docker devnet
 npm install --global yarn
