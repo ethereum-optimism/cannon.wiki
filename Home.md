@@ -1,1 +1,1 @@
-Also see the [Bedrock specs wiki](https://github.com/ethereum-optimism/optimistic-specs/wiki).
+The Cannon wiki is deprecated. It largely covers v0.2, with minigeth and VM MPT state, this has since been changed. See [updated Cannon docs](https://github.com/ethereum-optimism/cannon/tree/master/docs) instead.
